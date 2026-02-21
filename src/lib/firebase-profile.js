@@ -51,17 +51,18 @@ export async function getUserProfile(options = {}) {
     const user = auth.currentUser;
     if (!user) throw new Error('Not signed in');
     const { ensureParseTokens = false } = options;
+
+    // For callers that require a valid parseTokens value (and a profile doc),
+    // reuse the creation/normalization logic so we don't return null on a
+    // brand-new account and incorrectly show 0 tokens in the UI.
+    if (ensureParseTokens) {
+        return ensureUserProfile();
+    }
+
     const ref = doc(db, 'profiles', user.uid);
     const snap = await getDoc(ref);
     if (!snap.exists()) return null;
     const data = snap.data();
-    if (ensureParseTokens) {
-        const val = data?.parseTokens;
-        if (typeof val !== 'number' || Number.isNaN(val)) {
-            await updateDoc(ref, { parseTokens: 2, updatedAt: serverTimestamp() });
-            return { ...data, parseTokens: 2 };
-        }
-    }
     return data;
 }
 
