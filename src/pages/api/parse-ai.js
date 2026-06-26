@@ -6,8 +6,9 @@ import { adminDb, adminFieldValue } from '@/lib/firebaseAdmin';
 export const config = { api: { bodyParser: false } };
 
 const MODEL =
+  process.env.PARSE_MODEL ||
   process.env.NEXT_PUBLIC_PARSE_MODEL ||
-  "llama-3.1-8b-instant";
+  "openai/gpt-oss-20b";
 const MAX_CHARS = 60000; // budget to keep prompt under model context
 
 // Parse HTTP request to get Upload Form Data
