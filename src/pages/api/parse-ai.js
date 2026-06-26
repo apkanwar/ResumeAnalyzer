@@ -1,5 +1,5 @@
 import multiparty from "multiparty";
-import { makeAIClient } from "@/lib/aiClient";
+import { createJsonChatCompletion, makeAIClient, parseJsonObjectFromCompletion } from "@/lib/aiClient";
 import { requireUser } from '@/lib/requireUser';
 import { adminDb, adminFieldValue } from '@/lib/firebaseAdmin';
 
@@ -186,10 +186,6 @@ function userPrompt(text) {
   ].join("\n");
 }
 
-function safeParse(s, fallback = {}) {
-  try { return JSON.parse(s); } catch { return fallback; }
-}
-
 function normalize(out) {
   const o = out || {};
   let skills = Array.isArray(o.skills) ? o.skills.map(x => String(x).trim()).filter(Boolean) : [];
@@ -289,18 +285,16 @@ export default async function handler(req, res) {
     }
 
     const client = makeAIClient();
-    const completion = await client.chat.completions.create({
+    const completion = await createJsonChatCompletion(client, {
       model: MODEL,
       temperature: 0.1,
       messages: [
         { role: "system", content: systemPrompt() },
         { role: "user", content: userPrompt(text) },
       ],
-      response_format: { type: "json_object" },
     });
 
-    const content = completion.choices?.[0]?.message?.content || "{}";
-    const parsed = normalize(safeParse(content, {}));
+    const parsed = normalize(parseJsonObjectFromCompletion(completion, {}));
 
     // Return the structured result to the client; the client can store it in Firestore.
     return res.status(200).json({

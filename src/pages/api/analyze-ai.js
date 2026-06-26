@@ -1,4 +1,4 @@
-import { makeAIClient } from "@/lib/aiClient";
+import { createJsonChatCompletion, makeAIClient, parseJsonObjectFromCompletion } from "@/lib/aiClient";
 import { computeObjectiveScore, computeDesignScore } from "@/lib/scoring";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { requireUser } from '@/lib/requireUser';
@@ -70,18 +70,16 @@ export default async function handler(req, res) {
 
         const prompt = buildLLMPrompt(RAW_TEXT_BUDGETED, sections, profile);
 
-        const completion = await client.chat.completions.create({
+        const completion = await createJsonChatCompletion(client, {
             model,
             temperature: 0.2,
-            response_format: { type: "json_object" },
             messages: [
                 { role: "system", content: SYSTEM_MSG },
                 { role: "user", content: prompt },
             ],
         });
 
-        const content = completion.choices?.[0]?.message?.content || "{}";
-        const llm = normalizeLLMResponse(safeParse(content, {}));
+        const llm = normalizeLLMResponse(parseJsonObjectFromCompletion(completion, {}));
 
         // 5) Persist
         const scores = {
@@ -120,7 +118,6 @@ export default async function handler(req, res) {
 }
 
 // ---------- helpers ----------
-function safeParse(s, fb) { try { return JSON.parse(s); } catch { return fb; } }
 function clamp0to100(n) { return Math.max(0, Math.min(100, Number(n) || 0)); }
 function clamp0to100Int(n, fallback = 70) {
     const v = Number.isFinite(Number(n)) ? Number(n) : fallback;
