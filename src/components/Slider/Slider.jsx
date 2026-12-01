@@ -202,7 +202,7 @@ const SeeTheResultsSlider = ({ data = [], settings, showItemTitlesList = false }
                   onClick={() => card.backCard && handleCardFlip(i)}
                 >
                   <div className={`${styles.frontCard} ${flippedCards.includes(i) ? styles.hide : ''}`}>
-                    <img className={styles.cardImage} src={card.frontCard.image} alt='image' />
+                    <img className={styles.cardImage} src={card.frontCard.image} alt='' width={800} height={800} loading='lazy' decoding='async' />
                     <div className={styles.content}>
                       <div>
                         <p className={styles.cardTitle}>{card.frontCard.title}</p>

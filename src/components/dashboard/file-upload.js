@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { auth } from "@/lib/firebaseConfig";
 import { saveToFirebase } from "@/lib/firebase-resume";
 import { getUserProfile } from "@/lib/firebase-profile";
-import { Close } from "@mui/icons-material";
+import { X as Close } from "lucide-react";
 import { onAuthStateChanged } from "firebase/auth";
 import LoadingModal from "@/components/modals/loading-modal";
 
@@ -243,7 +243,7 @@ export default function FileUpload({ panelClassName = "bg-artic-blue", onAnalysi
                 onClick={() => setStatus(null)}
                 className=" text-dm-black hover:bg-gray-400 hover:text-gray-700 rounded-full transition ease-in duration-200"
               >
-                <Close fontSize="small" />
+                <Close size={18} aria-hidden="true" />
               </button>
             </div>
           )}

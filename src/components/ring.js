@@ -1,30 +1,5 @@
 "use client";
-import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
-import { styled } from '@mui/material/styles';
-
-const InfoTooltip = styled(({ className, ...props }) => (
-  <Tooltip {...props} classes={{ popper: className }} />
-))(({ theme }) => ({
-  [`& .${tooltipClasses.tooltip}`]: {
-    backgroundColor: '#111827', // gray-900
-    color: '#fff',
-    borderRadius: 8,
-    border: '1px solid #e5e7eb', // gray-200
-    boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
-    fontSize: 14,
-    lineHeight: 1.2,
-    padding: '8px 10px',
-    maxWidth: 260,
-    fontWeight: 500,
-  },
-  [`& .${tooltipClasses.arrow}`]: {
-    color: '#111827',
-    '&::before': {
-      border: '1px solid #e5e7eb',
-      boxSizing: 'border-box',
-    },
-  },
-}));
+import { useId } from 'react';
 
 function scoreColor(v) {
   const n = Number(v) || 0;
@@ -56,18 +31,30 @@ export function ScoreRing({ value = 0, label = "", size = 120, stroke = 12, clas
     Employer: "Relevance to target role and industry.",
   };
   const tip = tooltips[label] || `${label} score details.`;
+  const tipId = useId();
 
   return (
     <div className={`flex flex-col items-center gap-3 ${className}`}>
       {label &&
-        <InfoTooltip title={tip} placement="top" arrow>
-          <div className="flex flex-row items-center text-lg font-bold">
-            <h2 className={`${scoreColor(pct)}`}>
-              {label}
-              <span className="text-gray-500 font-normal"> Score</span>
-            </h2>
-          </div>
-        </InfoTooltip>
+        // Lightweight tooltip (replaces MUI): shows on hover, keyboard focus,
+        // and tap, and is exposed to screen readers via aria-describedby.
+        <div className="group relative flex flex-row items-center text-lg font-bold">
+          <h2
+            tabIndex={0}
+            aria-describedby={tipId}
+            className={`${scoreColor(pct)} cursor-help rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400`}
+          >
+            {label}
+            <span className="text-gray-500 font-normal"> Score</span>
+          </h2>
+          <span
+            id={tipId}
+            role="tooltip"
+            className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-max max-w-[260px] -translate-x-1/2 rounded-lg border border-gray-200 bg-gray-900 px-2.5 py-2 text-sm font-medium leading-tight text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+          >
+            {tip}
+          </span>
+        </div>
       }
 
       <svg

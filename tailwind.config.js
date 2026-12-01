@@ -51,9 +51,8 @@ module.exports = withMT({
         'top-orange': '#FF9966'
       },
       fontFamily: {
-        'headings': ['Rubik', 'sans-serif'],
-        'main': ['Montserrat', 'sans-serif'],
-        'numbers': ['Onest', 'sans-serif']
+        'headings': ['var(--font-rubik)', 'sans-serif'],
+        'main': ['var(--font-montserrat)', 'sans-serif']
       },
       backgroundImage: {
         'gradient-45': 'linear-gradient(45deg, var(--tw-gradient-stops))',

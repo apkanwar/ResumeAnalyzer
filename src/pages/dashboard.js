@@ -7,12 +7,19 @@ import HomeNav from "@/components/navbar";
 import { auth } from "@/lib/firebaseConfig";
 import { bootstrapProfileAfterSignIn, getUserProfile } from "@/lib/firebase-profile";
 import DashboardNavItem from "@/components/dashboard/nav-item";
-import DashboardProfileSection from "@/components/dashboard/profile-section";
-import DashboardHelpSection from "@/components/dashboard/help-section";
+import dynamic from "next/dynamic";
 import LogoutConfirmationModal from "@/components/modals/logout-modal";
 import FileUpload from "@/components/dashboard/file-upload";
-import ManageUploads from "@/components/dashboard/manage-uploads";
-import StoreContent from "@/components/dashboard/store-content";
+
+// Tabs other than "Analyze" are split into their own chunks and only fetched
+// when opened (the help tab alone pulls in the carousel library and its CSS).
+const SectionLoading = () => (
+  <p className="py-10 text-center text-sm text-slate-500" role="status">Loading…</p>
+);
+const ManageUploads = dynamic(() => import("@/components/dashboard/manage-uploads"), { loading: SectionLoading });
+const DashboardProfileSection = dynamic(() => import("@/components/dashboard/profile-section"), { loading: SectionLoading });
+const StoreContent = dynamic(() => import("@/components/dashboard/store-content"), { loading: SectionLoading });
+const DashboardHelpSection = dynamic(() => import("@/components/dashboard/help-section"), { loading: SectionLoading });
 import Footer from "@/components/footer";
 
 const NAV_ITEMS = [

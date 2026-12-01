@@ -17,7 +17,7 @@
   border-radius: 24px;
   padding: 8px 24px;
   color: #535556;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 18px;
   display: flex;
   align-items: center;
@@ -52,7 +52,7 @@
 
 .info {
   color: #FF9966;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 16px;
   margin-top: 24px;
   padding-right: 80px;
@@ -60,7 +60,7 @@
 
 .mobileInfo {
   display: none;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-montserrat), sans-serif;
 }
 
 .sliderWrapper {
@@ -148,7 +148,7 @@
 
 .link {
   color: #FF9966;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 18px;
   font-style: normal;
   font-weight: 500;
@@ -174,7 +174,7 @@
 .cardTitle {
   margin-top: 28px;
   color: #080909;
-  font-family: 'Rubik', sans-serif;
+  font-family: var(--font-rubik), sans-serif;
   font-size: 32px;
   font-weight: 500;
   line-height: 100%;
@@ -182,7 +182,7 @@
 
 .cardDescription {
   color: #535556;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-montserrat), sans-serif;
   font-size: 16px;
   line-height: 24px;
   letter-spacing: -0.16px;

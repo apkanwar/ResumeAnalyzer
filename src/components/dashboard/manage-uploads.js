@@ -3,11 +3,10 @@ import { useEffect, useState, useRef } from 'react';
 import { auth } from '@/lib/firebaseConfig';
 import { onAuthStateChanged } from 'firebase/auth';
 import { getUserUploads, deleteResume, deleteSelected as deleteSelectedFn } from '@/lib/firebase-resume';
-import { AutoAwesome, CheckCircle, CloudUpload, Delete, ErrorOutline, HelpOutline, Visibility } from '@mui/icons-material';
 import ViewAnalysis from '@/components/analysis/view-analysis';
 import ScoreRing from '@/components/ring';
 import DeleteAnalysisModal from '@/components/modals/delete-modal';
-import { Trash } from 'lucide-react';
+import { Trash, Trash2 as Delete, Eye as Visibility, CloudUpload, FileText, CircleCheck, CircleAlert, CircleHelp } from 'lucide-react';
 
 const getStatusMeta = (value) => {
   const normalized = typeof value === "string" ? value.toLowerCase() : "";
@@ -15,13 +14,13 @@ const getStatusMeta = (value) => {
     case "uploaded":
       return { label: "Uploaded", Icon: CloudUpload, className: "text-blue-600" };
     case "parsed":
-      return { label: "Parsed", Icon: AutoAwesome, className: "text-indigo-600" };
+      return { label: "Parsed", Icon: FileText, className: "text-indigo-600" };
     case "analyzed":
-      return { label: "Analyzed", Icon: CheckCircle, className: "text-emerald-600" };
+      return { label: "Analyzed", Icon: CircleCheck, className: "text-emerald-600" };
     case "error":
-      return { label: "Error", Icon: ErrorOutline, className: "text-rose-600" };
+      return { label: "Error", Icon: CircleAlert, className: "text-rose-600" };
     default:
-      return { label: normalized ? normalized : "Unknown", Icon: HelpOutline, className: "text-slate-500" };
+      return { label: normalized ? normalized : "Unknown", Icon: CircleHelp, className: "text-slate-500" };
   }
 };
 
@@ -193,7 +192,7 @@ export default function ManageUploads({ panelClassName = "bg-artic-blue" }) {
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                     </svg>
                   ) : (
-                    <Delete fontSize="small" />
+                    <Delete size={18} aria-hidden="true" />
                   )}
                   <span className="ml-1 text-xs font-semibold text-red-700">{selectedIds.size}</span>
                 </button>
@@ -240,7 +239,7 @@ export default function ManageUploads({ panelClassName = "bg-artic-blue" }) {
                                 onClick={() => viewAnalysis(u)}
                                 title="View Analysis"
                               >
-                                <Visibility fontSize='small' />
+                                <Visibility size={18} aria-hidden='true' />
                               </button>
                               <button
                                 onClick={() => handleDelete(u)}
@@ -254,7 +253,7 @@ export default function ManageUploads({ panelClassName = "bg-artic-blue" }) {
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                                   </svg>
                                 ) : (
-                                  <Delete fontSize="small" />
+                                  <Delete size={18} aria-hidden="true" />
                                 )}
                               </button>
                             </div>
@@ -326,7 +325,7 @@ export default function ManageUploads({ panelClassName = "bg-artic-blue" }) {
                                 onClick={() => viewAnalysis(u)}
                                 title="View Analysis"
                               >
-                                <Visibility fontSize='small' />
+                                <Visibility size={18} aria-hidden='true' />
                               </button>
                               <button
                                 onClick={() => handleDelete(u)}
@@ -340,7 +339,7 @@ export default function ManageUploads({ panelClassName = "bg-artic-blue" }) {
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                                   </svg>
                                 ) : (
-                                  <Delete fontSize="small" />
+                                  <Delete size={18} aria-hidden="true" />
                                 )}
                               </button>
                             </div>

@@ -6,7 +6,7 @@ import PageScores from "./score-rings";
 import PageBreakdownImprove from "./breakdown";
 import PageHighlightsRisks from "./highlights";
 import PageFeedback from "./feedback";
-import { Close, Download, NavigateBefore, NavigateNext } from "@mui/icons-material";
+import { X as Close, Download, ChevronLeft as NavigateBefore, ChevronRight as NavigateNext } from "lucide-react";
 import ScoreRing from "../ring";
 
 
