@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { auth } from "@/lib/firebaseConfig";
-import { saveToFirebase, saveParsedSections } from "@/lib/firebase-resume";
+import { saveToFirebase } from "@/lib/firebase-resume";
 import { getUserProfile } from "@/lib/firebase-profile";
 import { Close } from "@mui/icons-material";
 import { onAuthStateChanged } from "firebase/auth";
@@ -124,7 +124,7 @@ export default function FileUpload({ panelClassName = "bg-artic-blue", onAnalysi
 
       // 1) Upload to Storage + create Firestore doc
       setLoadingStage("Uploading Resume...");
-      const { id } = await saveToFirebase(selectedFile, { status: 'uploaded' });
+      const { id } = await saveToFirebase(selectedFile);
       resumeIdForNavigation = id;
 
       const idToken = await auth.currentUser.getIdToken();
@@ -132,6 +132,7 @@ export default function FileUpload({ panelClassName = "bg-artic-blue", onAnalysi
       // 2) Parse locally on the server via Groq (DOCX/PDF -> structured JSON)
       setLoadingStage("Parsing Resume...");
       const form = new FormData();
+      form.append('resumeId', id);
       form.append('file', selectedFile);
       const resp = await fetch('/api/parse-ai', {
         method: 'POST',
@@ -146,7 +147,6 @@ export default function FileUpload({ panelClassName = "bg-artic-blue", onAnalysi
       if (!resp.ok || !data?.ok) {
         throw new Error(data?.error || 'Parse failed');
       }
-      const parsed = data.parsed || {};
       if (role === 'user') {
         if (typeof data.tokensRemaining === 'number') {
           setParseTokens(data.tokensRemaining);
@@ -157,8 +157,7 @@ export default function FileUpload({ panelClassName = "bg-artic-blue", onAnalysi
         setParseTokens(null);
       }
 
-      // 3) Save parsed schema via shared helper
-      await saveParsedSections(id, parsed);
+      // 3) Parsed sections are saved server-side by /api/parse-ai
 
       // 4) Run AI analysis right after parsing
       setLoadingStage("Analyzing Resume...");

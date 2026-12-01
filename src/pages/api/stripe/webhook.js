@@ -42,7 +42,6 @@ async function sumTokensFromLineItems(stripe, session) {
 }
 
 async function creditTokens({ uid, sessionId, tokens }) {
-  if (!uid || !tokens || tokens <= 0) return;
 
   const sessionRef = adminDb.collection("stripeSessions").doc(String(sessionId));
   const profileRef = adminDb.collection("profiles").doc(String(uid));
@@ -103,7 +102,27 @@ export default async function handler(req, res) {
         if (!tokens) {
           tokens = await sumTokensFromLineItems(stripe, session);
         }
+        if (!uid || !tokens || tokens <= 0) {
+          // Money was taken but we can't credit anyone. Fail loudly so Stripe
+          // retries and the failed delivery is visible in the dashboard.
+          console.error("[/api/stripe/webhook] paid session not creditable", {
+            sessionId: session.id,
+            uid: uid || null,
+            tokens,
+          });
+          return res
+            .status(500)
+            .json({ ok: false, error: "Paid session missing uid or token count" });
+        }
         await creditTokens({ uid, sessionId: session.id, tokens });
+        break;
+      }
+      case "checkout.session.async_payment_failed": {
+        const session = event.data.object;
+        console.warn("[/api/stripe/webhook] async payment failed", {
+          sessionId: session?.id,
+          uid: session?.metadata?.uid || session?.client_reference_id || null,
+        });
         break;
       }
       default:

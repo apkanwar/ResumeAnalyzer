@@ -1,0 +1,36 @@
+rules_version = '2';
+// Resume Analyzer Firestore rules.
+// Privileged fields (parseTokens, role) and analysis results are written only
+// by server API routes using the Admin SDK, which bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /profiles/{uid} {
+      allow read: if isOwner(uid);
+      // Created by /api/profile/init. Clients may only edit preferences.
+      allow create, delete: if false;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'targetRole', 'seniority', 'industries', 'mustHaveKeywords',
+          'niceToHaveKeywords', 'locations', 'notes', 'updatedAt'
+        ]);
+    }
+
+    match /resumes/{resumeId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      // Client creates the upload record only; parse/analyze/delete are server-side.
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'uploaded'
+        && request.resource.data.keys().hasOnly(['userId', 'file', 'status', 'createdAt']);
+      allow update, delete: if false;
+    }
+
+    // Server-only collections.
+    match /archived/{id} { allow read, write: if false; }
+    match /stripeSessions/{id} { allow read, write: if false; }
+  }
+}

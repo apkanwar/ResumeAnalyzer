@@ -33,7 +33,7 @@ export default function Privacy() {
                         Resume Analyzer Privacy Policy
                     </h1>
                     <p className="mt-3 text-sm opacity-80 text-center font-main text-slate-700 dark:text-slate-300">
-                        Last Updated: Feb 20, 2026
+                        Last Updated: Dec 1, 2026
                     </p>
 
                     <div className="mt-8 space-y-7 text-base leading-relaxed font-main text-slate-800 dark:text-slate-100">
@@ -108,6 +108,7 @@ export default function Privacy() {
                             <h2 className="text-2xl font-headings font-semibold text-slate-900 dark:text-white">Retention &amp; Deletion</h2>
                             <p>Deleting items in the UI removes them from your active view. Certain records may remain for required reasons.</p>
                             <ul className="list-disc pl-6 space-y-1">
+                                <li>When you delete a resume, it is removed from your account immediately. The uploaded file, the parsed content, and its analysis are kept in a restricted archive for thirty (30) days so accidental deletions can be recovered on request, and are then permanently deleted.</li>
                                 <li>Operational, billing, and security logs (including token usage and purchase history) may be retained for up to five (5) years for auditing, fraud prevention, legal, tax, and accounting obligations.</li>
                                 <li>After the retention period, we delete or anonymize data unless a longer period is required by law.</li>
                             </ul>

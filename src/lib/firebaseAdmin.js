@@ -18,6 +18,9 @@ if (!admin.apps.length) {
             clientEmail,
             privateKey,
         }),
+        storageBucket:
+            process.env.FIREBASE_STORAGE_BUCKET ||
+            process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
     });
 } else {
     app = admin.app();
@@ -26,3 +29,5 @@ if (!admin.apps.length) {
 export const adminAuth = admin.auth(app);
 export const adminDb = admin.firestore(app);
 export const adminFieldValue = admin.firestore.FieldValue;
+export const adminTimestamp = admin.firestore.Timestamp;
+export const adminBucket = () => admin.storage(app).bucket();

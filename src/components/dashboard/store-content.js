@@ -8,6 +8,7 @@ export default function PricingPage() {
   const [error, setError] = useState("");
   const [checkoutId, setCheckoutId] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
+  const [checkoutNotice, setCheckoutNotice] = useState(null);
 
   const formatPrice = (unitAmount, currency) => {
     if (!Number.isFinite(unitAmount)) return "";
@@ -31,6 +32,30 @@ export default function PricingPage() {
     cta: pkg.cta || "Purchase",
     highlight: Boolean(pkg.highlight),
   }));
+
+  // Stripe redirects back with ?checkout=success|cancelled
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get("checkout");
+    if (result === "success") {
+      setCheckoutNotice({
+        type: "success",
+        message: "Payment received. Your tokens are being added and should show on your dashboard within a minute.",
+      });
+    } else if (result === "cancelled") {
+      setCheckoutNotice({
+        type: "info",
+        message: "Checkout cancelled. You haven't been charged.",
+      });
+    }
+    if (result) {
+      params.delete("checkout");
+      params.delete("session_id");
+      const qs = params.toString();
+      window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
+    }
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, setCurrentUser);
@@ -114,6 +139,21 @@ export default function PricingPage() {
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             One-time token packs with the same bright, friendly ResumeAI experience.
           </p>
+        </div>
+
+        <div aria-live="polite">
+          {checkoutNotice && (
+            <div
+              role="status"
+              className={`mb-6 rounded-xl border px-4 py-3 text-sm ${
+                checkoutNotice.type === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border-slate-200 bg-slate-50 text-slate-700"
+              }`}
+            >
+              {checkoutNotice.message}
+            </div>
+          )}
         </div>
 
         {error && (

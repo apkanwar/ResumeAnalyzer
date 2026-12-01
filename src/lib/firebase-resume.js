@@ -3,20 +3,20 @@ import {
     getStorage, ref, uploadBytes, getDownloadURL
 } from 'firebase/storage';
 import {
-    collection, query, where, orderBy, getDocs,
-    doc, getDoc, setDoc, deleteDoc, addDoc, serverTimestamp, updateDoc
+    collection, query, where, orderBy, getDocs, addDoc, serverTimestamp
 } from 'firebase/firestore';
 
 
 // Add Doc to Firestore and Upload File to Storage
-export async function saveToFirebase(file, options = {}) {
+export async function saveToFirebase(file) {
     if (!file) throw new Error('No file provided');
     const user = auth.currentUser;
     if (!user) throw new Error('Not signed in');
 
     const storage = getStorage();
     const filename = file.name;
-    const storagePath = `resumes/${user.uid}/${filename}`;
+    const safeName = String(filename || 'resume').replace(/[^\w.\-]+/g, '_').slice(-120);
+    const storagePath = `resumes/${user.uid}/${Date.now()}-${safeName}`;
     const storageRef = ref(storage, storagePath);
     await uploadBytes(storageRef, file);
     const downloadURL = await getDownloadURL(storageRef);
@@ -32,7 +32,6 @@ export async function saveToFirebase(file, options = {}) {
         file: fileObj,
         status: 'uploaded',
         createdAt: serverTimestamp(),
-        ...options,
     };
     const docRef = await addDoc(collection(db, 'resumes'), docData);
     return { id: docRef.id, file: fileObj };
@@ -52,49 +51,31 @@ export async function getUserUploads() {
     return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
-// Delete resume and document
-export async function deleteResume(id) {
+async function archiveResumes(ids = []) {
     const user = auth.currentUser;
     if (!user) throw new Error('Not signed in');
-    if (!id) throw new Error('Missing id');
-
-    const resumeRef = doc(db, 'resumes', id);
-    const snap = await getDoc(resumeRef);
-    if (!snap.exists()) return;
-
-    const archivedRef = doc(db, 'archived', id);
-    await setDoc(archivedRef, {
-        ...snap.data(),
-        archivedAt: serverTimestamp()
+    const clean = ids.filter(Boolean);
+    if (!clean.length) return;
+    const idToken = await user.getIdToken();
+    const resp = await fetch('/api/resumes/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ ids: clean }),
     });
-    await deleteDoc(resumeRef);
-}
-
-// Delete selected resume and document
-export async function deleteSelected(items = []) {
-    for (const it of items) {
-        if (!it || !it.id) continue;
-        await deleteResume(it.id);
+    if (!resp.ok) {
+        let msg = 'Delete failed';
+        try { msg = (await resp.json())?.error || msg; } catch (_) { }
+        throw new Error(msg);
     }
 }
 
-// Update Firestore Document with Parsed Sections
+// Delete a resume (server archives it, then purges it after the retention window)
+export async function deleteResume(id) {
+    if (!id) throw new Error('Missing id');
+    await archiveResumes([id]);
+}
 
-// 3) Save parsed schema to the same Firestore document and mark as parsed
-export async function saveParsedSections(id, parsed) {
-    if (!id) throw new Error('Missing resume id');
-    return await updateDoc(doc(db, 'resumes', id), {
-        status: 'parsed',
-        analysis: {
-            sections: {
-                contact: parsed.contact || {},
-                education: parsed.education || '',
-                skills: parsed.skills || [],
-                skillsByCategory: parsed.skillsByCategory || {},
-                experience: parsed.experience || [],
-                references: parsed.references || ''
-            }
-        },
-        updatedAt: serverTimestamp()
-    });
+// Delete selected resumes
+export async function deleteSelected(items = []) {
+    await archiveResumes(items.map((it) => it?.id));
 }

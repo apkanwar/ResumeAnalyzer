@@ -5,10 +5,7 @@ import { adminDb, adminFieldValue } from '@/lib/firebaseAdmin';
 
 export const config = { api: { bodyParser: false } };
 
-const MODEL =
-  process.env.PARSE_MODEL ||
-  process.env.NEXT_PUBLIC_PARSE_MODEL ||
-  "openai/gpt-oss-20b";
+const MODEL = process.env.PARSE_MODEL || "openai/gpt-oss-20b";
 const MAX_CHARS = 60000; // budget to keep prompt under model context
 
 // Parse HTTP request to get Upload Form Data
@@ -253,23 +250,53 @@ async function refundParseToken(ref) {
   }
 }
 
-export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
-  
-  const { uid, role } = await requireUser(req);
-  const normalizedRole = String(role || 'user').toLowerCase();
-  if (normalizedRole !== 'user' && normalizedRole !== 'admin') {
-    return res.status(403).json({ ok: false, error: 'Your role is not permitted to parse resumes.' });
+async function loadOwnedUploadedResume(resumeId, uid) {
+  const ref = adminDb.collection('resumes').doc(String(resumeId));
+  const snap = await ref.get();
+  if (!snap.exists) {
+    const err = new Error('Resume not found');
+    err.status = 404;
+    throw err;
   }
+  const data = snap.data() || {};
+  if (data.userId !== uid) {
+    const err = new Error('Forbidden');
+    err.status = 403;
+    throw err;
+  }
+  if (data.status !== 'uploaded') {
+    const err = new Error('This resume has already been parsed.');
+    err.status = 409;
+    throw err;
+  }
+  return ref;
+}
 
-  const needsToken = normalizedRole === 'user';
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method Not Allowed" });
+
+  let needsToken = false;
   let tokenReservation = null;
   try {
-    const { files } = await parseForm(req);
+    const { uid, role } = await requireUser(req);
+    const normalizedRole = String(role || 'user').toLowerCase();
+    if (normalizedRole !== 'user' && normalizedRole !== 'admin') {
+      return res.status(403).json({ ok: false, error: 'Your role is not permitted to parse resumes.' });
+    }
+    needsToken = normalizedRole === 'user';
+
+    const { fields, files } = await parseForm(req);
+    const resumeId = String(fields?.resumeId?.[0] || '').trim();
+    if (!resumeId) return res.status(400).json({ ok: false, error: "Missing resumeId" });
     const fileObj = Array.isArray(files?.file) ? files.file[0] : files?.file?.[0] || files?.file;
-    if (!fileObj?.path) return res.status(400).json({ error: "Missing file" });
+    if (!fileObj?.path) return res.status(400).json({ ok: false, error: "Missing file" });
+
+    const resumeRef = await loadOwnedUploadedResume(resumeId, uid);
 
     const ext = getExt(fileObj.originalFilename || fileObj.path || "");
+    if (ext !== 'pdf' && ext !== 'docx') {
+      return res.status(400).json({ ok: false, error: "Only PDF or DOCX files are supported." });
+    }
     const raw = await readFileToText(fileObj.path, ext);
     const text = clamp(raw, MAX_CHARS);
 
@@ -296,17 +323,24 @@ export default async function handler(req, res) {
 
     const parsed = normalize(parseJsonObjectFromCompletion(completion, {}));
 
-    // Return the structured result to the client; the client can store it in Firestore.
+    // Persist server-side so clients never write analysis data directly.
+    await resumeRef.update({
+      status: 'parsed',
+      analysis: { sections: parsed },
+      updatedAt: adminFieldValue.serverTimestamp(),
+    });
+
     return res.status(200).json({
       ok: true,
       parsed,
       tokensRemaining: needsToken ? tokenReservation?.tokensLeft ?? null : null
     });
   } catch (e) {
-    console.error("[/api/parse-ai]", e);
+    const status = e?.status || 500;
+    if (status >= 500) console.error("[/api/parse-ai]", e);
     if (needsToken && tokenReservation?.ref) {
       await refundParseToken(tokenReservation.ref);
     }
-    return res.status(500).json({ ok: false, error: e?.message || "AI parse failed" });
+    return res.status(status).json({ ok: false, error: e?.message || "AI parse failed" });
   }
 }

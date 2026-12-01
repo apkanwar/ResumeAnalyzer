@@ -29,8 +29,8 @@ function sliceTextToBudget(text, fixedOverheadTokens, targetPromptBudget = 7000)
 
 export default async function handler(req, res) {
     if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Method Not Allowed" });
-    const me = await requireUser(req);
     try {
+        const me = await requireUser(req);
         const { resumeId } = req.query;
         if (!resumeId) return res.status(400).json({ ok: false, error: "Missing resumeId" });
 
@@ -43,6 +43,13 @@ export default async function handler(req, res) {
         const canAccessAny = normalizedRole === 'admin' || normalizedRole === 'owner';
         if (!canAccessAny && resume.userId !== me.uid) {
             return res.status(403).json({ ok: false, error: 'Forbidden' });
+        }
+        // Each paid parse unlocks one analysis. Admins may re-run.
+        if (!canAccessAny && resume.status !== 'parsed') {
+            const msg = resume.status === 'analyzed'
+                ? 'This resume has already been analyzed. Upload it again to re-analyze.'
+                : 'Resume must be parsed before analysis.';
+            return res.status(409).json({ ok: false, error: msg });
         }
         const sections = resume?.analysis?.sections || {};
         const rawText = resume?.analysis?.text || joinSectionsText(sections);
@@ -58,10 +65,7 @@ export default async function handler(req, res) {
 
         // 4) LLM: subjective + employer
         const client = makeAIClient();
-        const model =
-            process.env.ANALYZE_MODEL ||
-            process.env.NEXT_PUBLIC_ANALYZE_MODEL ||
-            "openai/gpt-oss-120b";
+        const model = process.env.ANALYZE_MODEL || "openai/gpt-oss-120b";
 
         // Budget-aware RAW_TEXT trimming to fit 8k context comfortably
         const overheadStrLen = JSON.stringify(sections).length + JSON.stringify(profile).length + 2000; // ~2k for instructions/schema
@@ -112,8 +116,9 @@ export default async function handler(req, res) {
 
         return res.status(200).json({ ok: true, scores });
     } catch (e) {
-        console.error("[/api/analyze-ai]", e);
-        return res.status(500).json({ ok: false, error: e?.message || "Analyze failed" });
+        const status = e?.status || 500;
+        if (status >= 500) console.error("[/api/analyze-ai]", e);
+        return res.status(status).json({ ok: false, error: e?.message || "Analyze failed" });
     }
 }
 

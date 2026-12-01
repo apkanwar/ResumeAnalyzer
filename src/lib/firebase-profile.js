@@ -1,20 +1,18 @@
 import { auth, db } from '@/lib/firebaseConfig';
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
-/** Default shape for a new profile */
-const DEFAULT_PROFILE = {
-    targetRole: '',
-    seniority: '',            // 'junior' | 'mid' | 'senior' | 'lead'
-    industries: [],           // [string]
-    mustHaveKeywords: [],     // [string]
-    niceToHaveKeywords: [],   // [string]
-    locations: [],            // [string]
-    notes: '',
-    role: 'user',
-    parseTokens: 2,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-};
+// Fields the client is allowed to edit. Privileged fields (parseTokens, role)
+// are only ever written server-side; Firestore rules enforce the same list.
+const EDITABLE_FIELDS = [
+    'targetRole',
+    'seniority',            // 'junior' | 'mid' | 'senior' | 'lead'
+    'industries',           // [string]
+    'mustHaveKeywords',     // [string]
+    'niceToHaveKeywords',   // [string]
+    'locations',            // [string]
+    'notes',
+];
+const ARRAY_FIELDS = new Set(['industries', 'mustHaveKeywords', 'niceToHaveKeywords', 'locations']);
 
 /** Normalize comma-separated strings to arrays; keep arrays as-is */
 function toArray(v) {
@@ -23,93 +21,69 @@ function toArray(v) {
     return [];
 }
 
-/** Ensure there is a `profiles/{uid}` doc after sign-up/sign-in */
-export async function ensureUserProfile() {
+function requireCurrentUser() {
     const user = auth.currentUser;
     if (!user) throw new Error('Not signed in');
+    return user;
+}
+
+/** Ask the server to create/repair `profiles/{uid}` (grants the free tokens once). */
+async function initProfileOnServer(user) {
+    const idToken = await user.getIdToken();
+    const resp = await fetch('/api/profile/init', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${idToken}` },
+    });
+    if (!resp.ok) {
+        let msg = 'Unable to initialize profile';
+        try { msg = (await resp.json())?.error || msg; } catch (_) { }
+        throw new Error(msg);
+    }
+}
+
+/** Ensure there is a valid `profiles/{uid}` doc and return it */
+export async function ensureUserProfile() {
+    const user = requireCurrentUser();
     const ref = doc(db, 'profiles', user.uid);
     const snap = await getDoc(ref);
-    if (snap.exists()) {
-        const data = snap.data();
-        if (typeof data.parseTokens !== 'number' || Number.isNaN(data.parseTokens)) {
-            await updateDoc(ref, { parseTokens: 2, updatedAt: serverTimestamp() });
-            return { ...data, parseTokens: 2 };
-        }
+    const data = snap.exists() ? snap.data() : null;
+    if (data && typeof data.parseTokens === 'number' && !Number.isNaN(data.parseTokens)) {
         return data;
     }
-
-    const base = {
-        ...DEFAULT_PROFILE,
-    };
-
-    await setDoc(ref, base, { merge: true });
-    return base;
+    await initProfileOnServer(user);
+    const fresh = await getDoc(ref);
+    return fresh.exists() ? fresh.data() : null;
 }
 
 /** Get current user's profile (or null if missing) */
 export async function getUserProfile(options = {}) {
-    const user = auth.currentUser;
-    if (!user) throw new Error('Not signed in');
-    const { ensureParseTokens = false } = options;
-
-    // For callers that require a valid parseTokens value (and a profile doc),
-    // reuse the creation/normalization logic so we don't return null on a
-    // brand-new account and incorrectly show 0 tokens in the UI.
-    if (ensureParseTokens) {
+    const user = requireCurrentUser();
+    if (options.ensureParseTokens) {
         return ensureUserProfile();
     }
-
-    const ref = doc(db, 'profiles', user.uid);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) return null;
-    const data = snap.data();
-    return data;
+    const snap = await getDoc(doc(db, 'profiles', user.uid));
+    return snap.exists() ? snap.data() : null;
 }
 
-/** Create/replace profile explicitly (rarely needed) */
-export async function createUserProfile(profile = {}) {
-    const user = auth.currentUser;
-    if (!user) throw new Error('Not signed in');
-    const ref = doc(db, 'profiles', user.uid);
-    const payload = {
-        ...DEFAULT_PROFILE,
-        ...profile,
-        industries: toArray(profile.industries),
-        mustHaveKeywords: toArray(profile.mustHaveKeywords),
-        niceToHaveKeywords: toArray(profile.niceToHaveKeywords),
-        locations: toArray(profile.locations),
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-    };
-    await setDoc(ref, payload, { merge: false });
-    return true;
-}
-
-/** Update/merge profile fields from the modal */
+/** Update the user-editable profile fields from the Job Profile form */
 export async function saveUserProfile(profile = {}) {
-    const user = auth.currentUser;
-    if (!user) throw new Error('Not signed in');
+    const user = requireCurrentUser();
     const ref = doc(db, 'profiles', user.uid);
-    const payload = {
-        ...profile,
-        industries: toArray(profile.industries),
-        mustHaveKeywords: toArray(profile.mustHaveKeywords),
-        niceToHaveKeywords: toArray(profile.niceToHaveKeywords),
-        locations: toArray(profile.locations),
-        updatedAt: serverTimestamp(),
-    };
-    await updateDoc(ref, payload).catch(async (e) => {
-        // If the doc doesn't exist yet, create it.
-        if (String(e?.message || '').toLowerCase().includes('no document to update')) {
-            await setDoc(ref, { ...DEFAULT_PROFILE, ...payload }, { merge: true });
-            return;
-        }
-        throw e;
-    });
+    const payload = { updatedAt: serverTimestamp() };
+    for (const key of EDITABLE_FIELDS) {
+        if (!(key in profile)) continue;
+        payload[key] = ARRAY_FIELDS.has(key) ? toArray(profile[key]) : String(profile[key] ?? '');
+    }
+
+    const existing = await getDoc(ref);
+    if (!existing.exists()) {
+        await initProfileOnServer(user);
+    }
+    await updateDoc(ref, payload);
     return true;
 }
 
-/** Optional: call this right after successful sign-in */
+/** Call right after successful sign-in */
 export async function bootstrapProfileAfterSignIn() {
     try { await ensureUserProfile(); } catch (_) { /* ignore */ }
 }

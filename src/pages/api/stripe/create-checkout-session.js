@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   try {
     const me = await requireUser(req);
     const { priceId, quantity } = req.body || {};
-    if (!priceId) {
+    if (!priceId || typeof priceId !== "string") {
       return res.status(400).json({ ok: false, error: "Missing priceId" });
     }
 
@@ -65,8 +65,10 @@ export default async function handler(req, res) {
       ...(product?.metadata || {}),
       ...(price?.metadata || {}),
     };
-    const quantityInt = Number.isFinite(Number(quantity))
-      ? Number(quantity)
+    const MAX_QUANTITY = 10;
+    const requested = Number.parseInt(quantity ?? 1, 10);
+    const quantityInt = Number.isFinite(requested)
+      ? Math.min(Math.max(requested, 1), MAX_QUANTITY)
       : 1;
     const tokensPerUnit = getTokenCountFromMetadata(metadata);
     const tokensTotal = tokensPerUnit * quantityInt;
