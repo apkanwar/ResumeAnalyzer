@@ -33,7 +33,7 @@ export default function TermsOfService() {
                         Resume Analyzer Terms of Service
                     </h1>
                     <p className="mt-3 text-sm opacity-80 text-center font-main text-slate-700 dark:text-slate-300">
-                        Last Updated: Feb 20, 2026
+                        Last Updated: Dec 1, 2026
                     </p>
 
                     <div className="mt-8 space-y-7 text-base leading-relaxed font-main text-slate-800 dark:text-slate-100">
@@ -45,7 +45,7 @@ export default function TermsOfService() {
                         <section className="space-y-2">
                             <h2 className="text-2xl font-headings font-semibold text-slate-900 dark:text-white">Using Resume Analyzer</h2>
                             <ul className="list-disc pl-6 space-y-1">
-                                <li>You must be at least the age of majority in your jurisdiction (or have parent/guardian permission).</li>
+                                <li>You must be at least 13 years old. If you are under the age of majority where you live, you need a parent or guardian&apos;s permission to use the Service and to buy tokens.</li>
                                 <li>Sign-in uses your Google account; keep your credentials secure. You are responsible for activity under your account.</li>
                                 <li>Provide accurate information and keep it current.</li>
                             </ul>

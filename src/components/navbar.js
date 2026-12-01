@@ -12,7 +12,7 @@ export default function Navbar({ variant = "home", tokenLabel = "--" }) {
           <div className="flex items-center gap-8">
             <Link href="/" className="flex items-center space-x-2">
               <Image src="/logo.png" alt="ResumeAnalyzer logo" width={32} height={32} />
-              <span className="text-2xl font-bold bg-gradient-to-r from-[#f97316] to-[#fb7185] bg-clip-text text-transparent">
+              <span className="font-headings text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
                 Resume Analyzer
               </span>
             </Link>
@@ -42,7 +42,7 @@ export default function Navbar({ variant = "home", tokenLabel = "--" }) {
               </Link>
               <Link
                 href="/dashboard"
-                className="bg-gradient-to-r from-[#f97316] to-[#fb7185] text-white px-6 py-2 rounded-full font-semibold hover:shadow-lg hover:shadow-orange-200/60 transition-all transform hover:scale-105"
+                className="bg-[#f97316] text-white px-6 py-2 rounded-full font-semibold transition-colors hover:bg-[#ea580c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316] focus-visible:ring-offset-2"
               >
                 Dashboard
               </Link>

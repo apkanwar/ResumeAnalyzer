@@ -73,8 +73,8 @@ export default function Privacy() {
                             <h2 className="text-2xl font-headings font-semibold text-slate-900 dark:text-white">AI Processing (Groq)</h2>
                             <p>We send relevant text (resume content and your inputs) to Groq&apos;s API to produce parsing and analysis.</p>
                             <ul className="list-disc pl-6 space-y-1">
-                                <li>Parsing uses the <code className="font-mono text-sm">openai/gpt-oss-20b</code> model.</li>
-                                <li>Analysis uses the <code className="font-mono text-sm">openai/gpt-oss-120b</code> model.</li>
+                                <li>Parsing and analysis use AI models hosted by Groq. The specific models may change over time.</li>
+                                <li>Groq processes this data under its own terms and privacy policy. We do not control whether, or for how long, Groq keeps it. Only upload content you are comfortable sharing with a third-party AI provider.</li>
                             </ul>
                             <p>Do not upload sensitive data you do not want processed (e.g., government IDs or full financial account numbers).</p>
                         </section>
