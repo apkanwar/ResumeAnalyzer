@@ -1,31 +1,30 @@
 // src/lib/firebaseAdmin.js
-import * as admin from 'firebase-admin';
+// firebase-admin v14 removed the namespaced `admin.*` API; use the modular entry points.
+import { cert, getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
-let app;
-if (!admin.apps.length) {
-    const projectId = process.env.FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+function createApp() {
     let privateKey = process.env.FIREBASE_PRIVATE_KEY;
-
-    // Normalize newlines if user pasted as single line
+    // Normalize newlines if the key was pasted as a single line
     if (privateKey && privateKey.includes('\\n')) {
         privateKey = privateKey.replace(/\\n/g, '\n');
     }
 
-    app = admin.initializeApp({
-        credential: admin.credential.cert({
-            projectId,
-            clientEmail,
+    return initializeApp({
+        credential: cert({
+            projectId: process.env.FIREBASE_PROJECT_ID,
+            clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
             privateKey,
         }),
         storageBucket:
             process.env.FIREBASE_STORAGE_BUCKET ||
             process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
     });
-} else {
-    app = admin.app();
 }
 
-export const adminAuth = admin.auth(app);
-export const adminDb = admin.firestore(app);
-export const adminFieldValue = admin.firestore.FieldValue;
+const app = getApps().length ? getApp() : createApp();
+
+export const adminAuth = getAuth(app);
+export const adminDb = getFirestore(app);
+export const adminFieldValue = FieldValue;
