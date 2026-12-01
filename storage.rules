@@ -2,7 +2,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     // Resume uploads: owner-only, create-only, PDF/DOCX up to 10 MB.
-    // Deletion is done server-side by the purge cron.
+    // Files are never deleted by clients; archived uploads are kept server-side.
     match /resumes/{uid}/{fileName} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid

@@ -69,7 +69,7 @@ async function archiveResumes(ids = []) {
     }
 }
 
-// Delete a resume (server archives it, then purges it after the retention window)
+// Delete a resume (the server moves it to the private archive)
 export async function deleteResume(id) {
     if (!id) throw new Error('Missing id');
     await archiveResumes([id]);
