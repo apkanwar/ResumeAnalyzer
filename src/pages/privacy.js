@@ -98,7 +98,7 @@ export default function Privacy() {
                             <h2 className="text-2xl font-headings font-semibold text-slate-900 dark:text-white">Data Sharing</h2>
                             <p>We share data only to operate the Service or when law requires:</p>
                             <ul className="list-disc pl-6 space-y-1">
-                                <li>Service providers: Firebase/Google Cloud (auth, storage), Groq (AI processing), Stripe (payments).</li>
+                                <li>Service providers: Firebase/Google Cloud (auth, storage), Groq (AI processing), Stripe (payments), Crisp (the support chat widget, which loads on every page and receives your IP address, browser details, and any messages you send).</li>
                                 <li>Legal/compliance: to satisfy lawful requests, protect rights, investigate abuse, or meet regulatory obligations.</li>
                                 <li>Business transfers: if RezPoint Inc. or the Service is involved in a merger, acquisition, financing, or sale of assets.</li>
                             </ul>

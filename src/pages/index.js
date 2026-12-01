@@ -2,7 +2,6 @@ import { NextSeo } from "next-seo";
 import Navbar from "@/components/navbar";
 import Hero from "@/components/home/hero";
 import Features from "@/components/home/features";
-import Numbers from "@/components/home/numbers";
 import CTA from "@/components/home/cta";
 import Footer from "@/components/footer";
 
@@ -33,7 +32,6 @@ export default function Home() {
       <Navbar />
       <Hero />
       <Features />
-      <Numbers />
       <CTA />
       <Footer />
     </>

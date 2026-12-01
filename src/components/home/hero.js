@@ -17,7 +17,7 @@ export default function Hero() {
           <h1 className="text-5xl md:text-7xl font-bold text-slate-900 mb-6 leading-tight">
             Transform Your Resume
             <br />
-            <span className="bg-gradient-to-r from-[#f97316] via-[#fb7185] to-[#f59e0b] bg-clip-text text-transparent animate-pulse">
+            <span className="bg-gradient-to-r from-[#f97316] via-[#fb7185] to-[#f59e0b] bg-clip-text text-transparent">
               Land Your Dream Job
             </span>
           </h1>
@@ -51,7 +51,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="mt-20 relative">
+        <div className="mt-20 relative" aria-hidden="true">
           <div className="absolute inset-0 bg-gradient-to-r from-[#fdba74] to-[#fda4af] rounded-3xl blur-3xl opacity-30"></div>
           <div className="relative bg-slate-100 backdrop-blur-xl border border-slate-200 rounded-3xl p-8 shadow-2xl">
             <div className="grid md:grid-cols-2 gap-8">

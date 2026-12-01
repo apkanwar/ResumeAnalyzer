@@ -8,7 +8,7 @@ export default function CTA() {
           Ready to Stand Out?
         </h2>
         <p className="text-xl text-slate-600 mb-8">
-          Join thousands of successful job seekers who have already begun optimizing their resumes with AI
+          Upload a PDF or DOCX and get scores and feedback in about a minute. Your first two analyses are free.
         </p>
         <Link
           href="/dashboard"

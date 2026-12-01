@@ -3,18 +3,18 @@ import { Target, Zap, TrendingUp } from "lucide-react";
 const DEFAULT_FEATURES = [
   {
     icon: <Target className="w-12 h-12 text-[#f97316]" />,
-    title: "ATS Optimization",
-    description: "Ensure your resume passes Applicant Tracking Systems with our advanced scanning technology.",
+    title: "Structure and formatting checks",
+    description: "Rule-based checks for required sections, measurable achievements, strong action verbs, length, and line density.",
   },
   {
     icon: <Zap className="w-12 h-12 text-[#fb7185]" />,
-    title: "Instant Feedback",
-    description: "Get real-time suggestions on formatting, keywords, and content structure within seconds.",
+    title: "Written feedback on every bullet",
+    description: "An AI reviewer scores clarity and impact, then lists specific rewrites, highlights, and risks to fix.",
   },
   {
     icon: <TrendingUp className="w-12 h-12 text-[#f97316]" />,
-    title: "Industry Insights",
-    description: "Compare your resume against industry standards and top performers in your field.",
+    title: "Fit for the role you want",
+    description: "Set a target role, seniority, and keywords in your Job Profile to get a match score and tailored suggestions.",
   },
 ];
 
