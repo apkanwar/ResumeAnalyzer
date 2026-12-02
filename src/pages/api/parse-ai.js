@@ -32,11 +32,18 @@ async function readFileToText(filePath, ext) {
     const { value } = await mammoth.extractRawText({ path: filePath });
     return (value || "").trim();
   }
+  // unpdf: maintained pdf.js build for serverless runtimes (replaces pdf-parse,
+  // whose bundled 2017 pdf.js failed on Vercel with "bad XRef entry").
   const fs = await import("fs/promises");
-  const pdfParse = (await import("pdf-parse")).default;
+  const { getDocumentProxy, extractText } = await import("unpdf");
   const buf = await fs.readFile(filePath);
-  const out = await pdfParse(buf);
-  return (out?.text || "").trim();
+  const pdf = await getDocumentProxy(new Uint8Array(buf));
+  try {
+    const { text } = await extractText(pdf, { mergePages: true });
+    return (text || "").trim();
+  } finally {
+    await pdf.destroy?.();
+  }
 }
 
 function clamp(s, max = 60000) {
