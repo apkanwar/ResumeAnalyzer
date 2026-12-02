@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NextSeo } from "next-seo";
 import Link from "next/link";
 import { ChartBar, CircleQuestionMark, LogOut, ScanSearch, ShoppingBag, UserRound } from "lucide-react";
@@ -41,34 +41,41 @@ export default function Dashboard() {
   const userName = currentUser?.displayName || currentUser?.email || "Signed in user";
   const userInitial = userName?.[0]?.toUpperCase() || "U";
 
+  // Reads the balance from the profile. Called on sign-in, after each analysis,
+  // and when switching tabs, so the header never shows a stale count.
+  const refreshTokenLabel = useCallback(async () => {
+    if (!auth.currentUser) {
+      setTokenLabel("--");
+      return;
+    }
+    try {
+      const profile = await getUserProfile({ ensureParseTokens: true });
+      const role = profile?.role ? String(profile.role).toLowerCase() : "user";
+      if (role !== "user") {
+        setTokenLabel("\u221E");
+        return;
+      }
+      const count = typeof profile?.parseTokens === "number" ? profile.parseTokens : 0;
+      setTokenLabel(String(count));
+    } catch (err) {
+      console.error("Failed to fetch parse tokens", err);
+      setTokenLabel("--");
+    }
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user || null);
       setAuthReady(true);
-      if (!user) {
-        setTokenLabel("--");
-        return;
-      }
-
-      (async () => {
-        try {
-          const profile = await getUserProfile({ ensureParseTokens: true });
-          const role = profile?.role ? String(profile.role).toLowerCase() : "user";
-          if (role !== "user") {
-            setTokenLabel("\u221E");
-            return;
-          }
-          const count = typeof profile?.parseTokens === "number" ? profile.parseTokens : 0;
-          setTokenLabel(String(count));
-        } catch (err) {
-          console.error("Failed to fetch parse tokens", err);
-          setTokenLabel("--");
-        }
-      })();
+      refreshTokenLabel();
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [refreshTokenLabel]);
+
+  useEffect(() => {
+    if (currentUser) refreshTokenLabel();
+  }, [activeSection, currentUser, refreshTokenLabel]);
 
   const handleLogout = async () => {
     setLogoutConfirmOpen(false);
@@ -182,7 +189,7 @@ export default function Dashboard() {
                 {activeSection === "analyze" && (
                   <FileUpload
                     panelClassName="bg-white/80 border border-slate-200"
-                    onAnalysisComplete={() => setActiveSection("results")}
+                    onAnalysisComplete={() => { setActiveSection("results"); refreshTokenLabel(); }}
                   />
                 )}
                 {activeSection === "results" && (
