@@ -34,7 +34,7 @@ export default function Hero() {
               Analyze my resume
             </Link>
             <a
-              href="#sample-report"
+              href="#scores"
               className="font-main text-base font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-slate-900 hover:decoration-slate-500"
             >
               See what a report looks like &darr;

@@ -19,7 +19,7 @@ const SCORES = [
 
 export default function ScoresExplained() {
   return (
-    <section aria-labelledby="scores-heading" className="bg-white/70 px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+    <section id="scores" aria-labelledby="scores-heading" className="scroll-mt-16 bg-white/70 px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-20">
         <div>
           <h2 id="scores-heading" className="font-headings text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
