@@ -27,9 +27,14 @@ export default function FAQ() {
                 }}
             />
 
-            <HomeNav />
-            <FAQContent />
-            <HomeFooter />
+            {/* Column layout keeps the footer at the bottom when the FAQ is short */}
+            <div className="flex min-h-screen flex-col">
+                <HomeNav />
+                <div className="flex-1">
+                    <FAQContent />
+                </div>
+                <HomeFooter />
+            </div>
         </>
     )
 }

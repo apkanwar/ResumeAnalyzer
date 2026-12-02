@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { NextSeo } from "next-seo";
 import Link from "next/link";
-import { ChartBar, CircleQuestionMark, LogOut, ScanSearch, ShoppingBag, UserRound } from "lucide-react";
+import { ChartBar, CircleQuestionMark, House, LogOut, ScanSearch, ShoppingBag, UserRound } from "lucide-react";
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import HomeNav from "@/components/navbar";
 import { auth } from "@/lib/firebaseConfig";
@@ -215,8 +215,8 @@ export default function Dashboard() {
         </>
       ) : (
         <div className="pt-20 px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-9rem)] flex items-center justify-center">
-          <div className="max-w-md rounded-2xl border border-slate-200 bg-white/80 p-8 text-center shadow-sm">
-            <h2 className="text-2xl font-semibold text-slate-900">Sign in to access your dashboard</h2>
+          <div className="flex aspect-square w-full max-w-sm flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white/80 p-8 text-center shadow-sm">
+            <h2 className="font-headings text-2xl font-semibold text-slate-900">Sign In</h2>
             {signInError && (
               <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700">
                 {signInError}
@@ -249,9 +249,11 @@ export default function Dashboard() {
             </p>
             <Link
               href="/"
-              className="mt-6 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#f97316] to-[#fb7185] px-6 py-2 text-sm font-semibold text-white shadow-lg hover:shadow-orange-200/60"
+              aria-label="Back to home"
+              title="Back to home"
+              className="mt-6 inline-flex items-center justify-center rounded-full bg-[#f97316] px-6 py-2 text-white transition-colors hover:bg-[#ea580c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316] focus-visible:ring-offset-2"
             >
-              Back to home
+              <House className="h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
         </div>
